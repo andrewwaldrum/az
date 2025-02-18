@@ -1,0 +1,10 @@
+#!/bin/bash
+# Andrew Waldrum
+
+function _list_models()
+{
+    #echo "Available models:"
+    ollama list | tail +2 | cut_after :
+}
+
+_list_models

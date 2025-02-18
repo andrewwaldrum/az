@@ -1,0 +1,1 @@
+FROM "/Users/andrew/Library/Application Support/Jan/data/models/huggingface.co/bartowski/Codestral-22B-v0.1-GGUF/Codestral-22B-v0.1-Q4_K_M.gguf"
