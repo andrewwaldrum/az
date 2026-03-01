@@ -1,0 +1,1 @@
+FROM "/Users/andrew/Library/Application Support/Jan/data/models/huggingface.co/TheBloke/deepseek-coder-1.3b-instruct-GGUF/deepseek-coder-1.3b-instruct.Q8_0.gguf"

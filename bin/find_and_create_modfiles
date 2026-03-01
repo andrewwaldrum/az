@@ -1,0 +1,15 @@
+#!/bin/bash
+
+function _find_and_create_modfiles()
+{
+    local _mod_path=$1
+    reset_modscript $_mod_path
+    find_ggufs | piped_to_fn create_modfile $_mod_path
+    mod_script=$(_mod_script $_mod_path)
+    cat $mod_script
+}
+
+_find_and_create_modfiles $@
+
+cd /Users/andrew/Library/Application\ Support/Jan/data/models
+find_and_create_modfiles ~/Dev/llmconfig/modfiles

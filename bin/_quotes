@@ -1,0 +1,13 @@
+#!/bin/bash
+
+function __quotes()
+{
+    # read one line of text only, and pass it to the function
+    while read -r line
+    do
+        echo \"$line\"
+    done
+}
+
+__quotes $@
+

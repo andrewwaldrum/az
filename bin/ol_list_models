@@ -4,6 +4,7 @@
 function _list_models()
 {
     #echo "Available models:"
+    ollama_serve 
     ollama list | tail +2 | cut_after :
 }
 

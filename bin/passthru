@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+# 
+import sys
+
+def process_data(input_data):
+  """Processes input data and prints each word on a new line."""
+  words = input_data.split()
+  for word in words:
+    print(word)
+
+if __name__ == "__main__":
+  # Get input from piped data or command-line arguments
+  input_data = sys.stdin.read() if sys.stdin.isatty() else sys.argv[1] 
+
+  # Process and print the data
+  process_data(input_data) 

@@ -1,0 +1,13 @@
+#!/bin/bash
+
+function _find_ggufs()
+{
+    function __find_ggufs()
+    {
+        find . -name "*.gguf"
+    }
+    __find_ggufs | _quotes | xargs realpath | _quotes
+
+}
+
+_find_ggufs $@

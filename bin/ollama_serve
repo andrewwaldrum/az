@@ -1,0 +1,17 @@
+#!/usr/bin/env zsh
+
+# Check if an Ollama "serve" process is already running
+if pgrep -f "ollama serve" > /dev/null 2>&1; then
+  #echo "Ollama server is already running."
+  exit 0
+fi
+
+# Start Ollama in a new Terminal window using AppleScript
+osascript <<EOF
+tell application "Terminal"
+  do script "echo 'Starting Ollama server...' && ollama serve; exec zsh"
+  activate
+end tell
+EOF
+sleep 2
+#echo "Ollama server has been started in a new Terminal window."

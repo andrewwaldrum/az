@@ -1,0 +1,13 @@
+#!/bin/bash
+
+
+# a script that is update automatically so references in one place, here.  
+function __mod_script()
+{
+    local _mod_path=$1
+
+    echo $_mod_path/update_openllama_modfile.sh
+}
+
+__mod_script $@
+

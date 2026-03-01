@@ -1,0 +1,12 @@
+#!/bin/bash
+
+#function _remove_ext()
+#{
+#    sed 's/\.[^.]*$//'
+#}
+
+#_remove_ext $@
+
+sed 's/\.[^.]*$//'
+
+# simplifies the name to just the file name without extention

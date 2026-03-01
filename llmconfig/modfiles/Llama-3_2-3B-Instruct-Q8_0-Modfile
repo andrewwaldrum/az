@@ -1,0 +1,1 @@
+FROM "/Users/andrew/Library/Application Support/Jan/data/models/huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/Llama-3.2-3B-Instruct-Q8_0.gguf"

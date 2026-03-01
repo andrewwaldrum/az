@@ -1,0 +1,14 @@
+#!/bin/bash
+
+function _rebuild_modscript()
+{
+    local _mod_path=$1
+    local mod_script=$(_mod_script $_mod_path)
+    mv $mod_script ${mod_script}.bak
+    echo "#!/bin/bash" > $mod_script
+    cat ${mod_script}.bak | sort | uniq >> $mod_script
+    chmod +x $mod_script
+}
+
+_rebuild_modscript $@
+

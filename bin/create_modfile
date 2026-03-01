@@ -1,0 +1,22 @@
+#!/bin/bash
+
+function _create_modfile()
+{
+    local _mod_path=$1
+    shift
+    local gguf_file="$@"
+
+    local _mode_name=$(get_simple_name_from_file_path $gguf_file)
+    local modfile_path="${_mod_path}/${_mode_name}-Modfile"
+    
+    echo "FROM $gguf_file" > $modfile_path
+    echo ${_mode_name}
+
+    local mod_script=$(_mod_script $_mod_path)
+
+    echo "ollama create ${_mode_name} -f ${modfile_path}" >> $mod_script
+
+}
+
+_create_modfile $@
+

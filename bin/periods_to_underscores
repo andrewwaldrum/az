@@ -1,0 +1,10 @@
+#!/bin/bash
+
+#function _periods_to_underscores()
+#{
+    
+#}
+
+#_periods_to_underscores $@
+
+tr '.' '_' $@

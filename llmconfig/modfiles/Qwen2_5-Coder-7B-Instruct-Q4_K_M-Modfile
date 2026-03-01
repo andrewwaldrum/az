@@ -1,0 +1,1 @@
+FROM "/Users/andrew/Library/Application Support/Jan/data/models/huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf"

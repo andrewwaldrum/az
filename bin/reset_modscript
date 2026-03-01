@@ -1,0 +1,13 @@
+#!/bin/bash
+
+function _reset_modscript()
+{
+    local _mod_path=$1
+    local mod_script=$(_mod_script $_mod_path)
+    echo "resetting mod script" $mod_script
+    rm -f $mod_script
+    touch $mod_script
+}
+
+_reset_modscript $@
+

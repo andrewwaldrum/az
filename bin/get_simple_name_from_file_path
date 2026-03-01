@@ -1,0 +1,10 @@
+#!/bin/bash
+
+function _get_simple_name_from_file_path()
+{
+    local _path="$@"
+    echo "$@" | xargs basename | remove_ext | periods_to_underscores
+}
+
+_get_simple_name_from_file_path $@
+

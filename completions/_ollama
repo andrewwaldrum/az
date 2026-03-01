@@ -1,0 +1,49 @@
+
+#compdef ollama
+
+_ollama() {
+  local curcontext="$curcontext" state
+  typeset -A opt_args
+
+  # Define top-level subcommands:
+  local -a subcommands
+  subcommands=(
+    "list:List available models"
+    "start:Start a server or start a particular model"
+    "run:Run a particular model"
+    # Add more subcommands as needed...
+  )
+
+  # Parse the command line:
+  #   1st positional arg: subcommand
+  #   2nd positional arg: model name (for certain subcommands)
+  #
+  # The '->cmd' and '->model' labels become our case states in `case $state in ...`.
+  _arguments \
+    '1:command:->cmd' \
+    '2:model:->model' \
+    '*:: :->rest' && return 0
+
+  case $state in
+    cmd)
+      # Completing the subcommand (first argument)
+      _describe -t commands 'ollama subcommands' subcommands
+      return
+      ;;
+    model)
+      # Completing the model name (second argument), but only for subcommands that need it
+      case $words[1] in
+        start|run)
+          # Call your script that prints available models, one per line
+          local -a models
+          models=("${(@f)$(ol_list_models)}")
+          _describe -t models 'available models' models
+          ;;
+        *)
+          # If subcommand doesn't need a model, do nothing
+          ;;
+      esac
+      return
+      ;;
+  esac
+}

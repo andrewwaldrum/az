@@ -1,5 +1,5 @@
 #!/bin/bash
-# Andrew Waldrum
+
 function _cut_after()
 {
     local _arg=$1
@@ -8,3 +8,4 @@ function _cut_after()
 }
 
 _cut_after $@
+

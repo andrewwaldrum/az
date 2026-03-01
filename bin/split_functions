@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# Function to split a bash script into single-use script files
+function _split_functions() {
+    local input_file=$1
+    local output_dir=$2
+
+    # Create the output directory if it doesn't exist
+    mkdir -p "$output_dir"
+
+    # Read the input file line by line
+    while IFS= read -r line; do
+        # Check if the line contains a function definition
+        if [[ $line =~ ^function\ ([a-zA-Z0-9_]+)\(\) ]]; then
+            # Extract the function name
+            _old_func_name="${BASH_REMATCH[1]}"
+            _new_func_name="_${BASH_REMATCH[1]}"
+            file_name="${BASH_REMATCH[1]}"
+
+            # Create a new file for the function
+            output_file="$output_dir/$file_name"
+            echo "#!/bin/bash" > "$output_file"
+            echo "" >> "$output_file"
+            
+            _line=${line//$_old_func_name/$_new_func_name}
+            echo "$_line" >> "$output_file"
+
+        elif [[ $line =~ ^\} ]]; then
+            # Close the function definition
+            echo "$line" >> "$output_file"
+            echo "" >> "$output_file"
+            echo "${_new_func_name} \$@" >> "$output_file"
+        elif [[ -n $_new_func_name ]]; then
+            # Add the line to the current function file
+            echo "$line" >> "$output_file"
+        fi
+    done < "$input_file"
+}
+
+# Usage: split_functions <input_file> <output_dir>
+_split_functions "$1" "$2"

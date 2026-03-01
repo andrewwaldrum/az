@@ -1,0 +1,9 @@
+#!/bin/bash
+# Andrew Waldrum
+#
+# accepts piped input and makes each space a new line
+# useful for parsing output from other commands
+
+while read line; do
+    echo $line | tr ' ' '\n'
+done
