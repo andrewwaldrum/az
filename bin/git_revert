@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# git_revert_file.sh
+# Source this file to get the git_revert_file function, or run it directly.
+#
+# Usage (direct):
+#   bash git_revert_file.sh <file>
+#
+# Usage (via ez/run.py):
+#   ez git_revert_file.sh <file1> <file2> ...
+#   echo -e "file1\nfile2" | ez git_revert_file.sh
+
+git_revert_file() 
+{
+    local file="$1"
+    echo "git_revert_file: $file"
+    if [[ -z "$file" ]]; then
+        echo "Error: no file argument provided." >&2
+        return 1
+    fi
+
+    if [[ ! -e "$file" ]]; then
+        echo "Error: '$file' does not exist." >&2
+        return 1
+    fi
+
+    # Resolve the repo root from the file's directory
+    local repo_root
+    repo_root=$(git -C "$(dirname "$file")" rev-parse --show-toplevel 2>/dev/null)
+    if [[ -z "$repo_root" ]]; then
+        echo "Error: '$file' is not inside a git repository." >&2
+        return 1
+    fi
+
+    # Check the file is known to git
+    local rel_path
+    rel_path=$(git -C "$repo_root" ls-files --error-unmatch "$file" 2>/dev/null)
+    if [[ $? -ne 0 ]]; then
+        echo "Error: '$file' is not tracked by git." >&2
+        return 1
+    fi
+
+    git -C "$repo_root" checkout -- "$file"
+    if [[ $? -eq 0 ]]; then
+        echo "Reverted: $file"
+    else
+        echo "Error: failed to revert '$file'." >&2
+        return 1
+    fi
+}
+
+ez "$0" --run-one "$@"
+
+# Allow direct execution as well as sourcing
+# if [[ "${BASH_SOURCE[0]}" == "${0}" || "${ZSH_EVAL_CONTEXT}" == "toplevel" ]]; then
+#     git_revert_file "$1"
+#     exit $?
+# fi

@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""
+suffix_piped - Append arguments to each line of piped input.
+
+Usage:
+  echo -e "line1\nline2" | suffix_piped arg1 arg2 ...
+  cat file.txt | suffix_piped "suffix" "text"
+"""
+
+import sys
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        print(f"Usage: {sys.argv[0]} <suffix_arg1> [suffix_arg2 ...]", file=sys.stderr)
+        print("Reads from stdin and appends arguments to each line.", file=sys.stderr)
+        sys.exit(1)
+
+    # Get all arguments after script name as suffix
+    suffix_args = sys.argv[1:]
+    suffix = " ".join(suffix_args)
+
+    # Check if stdin has data
+    if sys.stdin.isatty():
+        print(
+            "Error: No input provided. This script requires piped input.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    # Process each line from stdin
+    try:
+        for line in sys.stdin:
+            line = line.rstrip("\n")
+            if line:  # skip blank lines
+                print(f"{line} {suffix}")
+            else:
+                print(suffix)  # for blank lines, just print suffix
+    except BrokenPipeError:
+        # Handle case where output is piped and pipe breaks
+        sys.exit(0)
+    except KeyboardInterrupt:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

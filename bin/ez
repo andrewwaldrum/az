@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""
+run.py - Execute a command once, or repeatedly over extra arguments / piped input.
+
+Usage:
+  run.py <executable>                        # run once, no arguments
+  run.py <executable> arg1 arg2 ...          # run once per extra argument
+  echo -e "arg1\narg2" | run.py <executable> # run once per line from stdin
+  run.py <executable> arg1 | run.py ...      # pipeable
+"""
+
+import subprocess
+import sys
+import os
+
+
+def run(executable: str, arg: str = None) -> int:
+    cmd = [executable] if arg is None else [executable, arg]
+    result = subprocess.run(cmd)
+    return result.returncode
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        print(f"Usage: {sys.argv[0]} <executable> [arg1 arg2 ...]", file=sys.stderr)
+        sys.exit(1)
+
+    executable = sys.argv[1]
+
+    if not os.path.isfile(executable) and not any(
+        os.access(os.path.join(d, executable), os.X_OK)
+        for d in os.environ.get("PATH", "").split(os.pathsep)
+    ):
+        print(f"Error: '{executable}' not found or not executable.", file=sys.stderr)
+        sys.exit(1)
+
+    extra_args = sys.argv[2:]
+
+    # Extra CLI arguments supplied — loop over them
+    if extra_args:
+        exit_code = 0
+        for arg in extra_args:
+            code = run(executable, arg)
+            if code != 0:
+                exit_code = code
+        sys.exit(exit_code)
+
+    # Stdin is a pipe/file (not a terminal) — loop over lines
+    if not sys.stdin.isatty():
+        exit_code = 0
+        for line in sys.stdin:
+            arg = line.rstrip("\n")
+            if arg:  # skip blank lines
+                code = run(executable, arg)
+                if code != 0:
+                    exit_code = code
+        sys.exit(exit_code)
+
+    # No extra input — run once with no arguments
+    sys.exit(run(executable))
+
+
+if __name__ == "__main__":
+    main()

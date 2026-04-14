@@ -51,7 +51,8 @@ precmd() {
 }
 
 # Enable return status capture
-function ret_status {
+function ret_status 
+{
     ret_val=$?
     RET_COLOR="%F{green}"
 
@@ -65,5 +66,5 @@ function ret_status {
 # Prompt
 setopt PROMPT_SUBST
 PS1='${USER_COLOR}%n${WHITE}@${HOST_COLOR}%m${WHITE}:${PATH_COLOR}%~$(ret_status)${WHITE}[${GIT_COLOR}${vcs_info_msg_0_}${WHITE}]
-$ '
+'
 

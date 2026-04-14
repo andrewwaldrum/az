@@ -6,9 +6,11 @@
 # TODO check and set AZ
 
 export PATH=$PATH:$AZ/bin
+export PATH=$PATH:$AZ/llmbin  
+
 export PATH=${PATH}:/opt/homebrew/bin
 
-. ${AZ}/complete_ext.zsh
+# . ${AZ}/complete_ext.zsh
 . ${AZ}/prompt.zsh
 . ${AZ}/llmconfig/init.zsh
 
