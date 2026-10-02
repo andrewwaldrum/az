@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import argparse
+import re
+
+
+def safe_filename(name: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9._-]", "_", name.strip())
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("users_file", help="Text file with one username per line")
+    parser.add_argument("message_file", help="Message template file")
+    parser.add_argument("-o", "--output-dir", default="out", help="Output directory")
+    args = parser.parse_args()
+
+    users = [
+        line.strip()
+        for line in Path(args.users_file).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+    template = Path(args.message_file).read_text(encoding="utf-8")
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    for username in users:
+        message = template.format(username=username)
+
+        filename = safe_filename(username) + ".txt"
+        (output_dir / filename).write_text(message, encoding="utf-8")
+
+    print(f"Wrote {len(users)} messages to {output_dir}")
+
+
+if __name__ == "__main__":
+    main()

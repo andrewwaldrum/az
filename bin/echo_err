@@ -1,0 +1,15 @@
+#!/bin/zsh 
+# Andrew Waldrum
+#
+
+_green="\033[32m"
+_yellow="\033[33m"
+_red="\033[31m"
+err_color="${_red}"
+_reset="\033[0m"
+
+if [ $# -eq 0 ]; then
+    echo "${err_color}ERR ===${_yellow} No message provided ${err_color}===${_reset}" >&2
+else
+    echo "${err_color}ERR ===${_yellow} $@ ${err_color}===${_reset}" >&2
+fi

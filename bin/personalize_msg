@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""
+personalize_msg - Personalize a message for each user in a list using Claude.
+
+Usage:
+  personalize_msg <usernames_file> <message_file> [output_dir]
+
+  usernames_file  - one username per line
+  message_file    - the base message to personalize
+  output_dir      - directory for output files (default: current dir)
+
+Each user gets a <username>.txt file in output_dir.
+Requires ANTHROPIC_API_KEY in the environment.
+"""
+
+import sys
+import os
+import anthropic
+
+SYSTEM_PROMPT = (
+    "You are a message personalizer. Given a username and a base message, "
+    "rewrite the message so it feels personally crafted for that specific person. "
+    "Vary word choice, sentence structure, or add a personalized touch — "
+    "but keep the core content and intent identical. "
+    "Return only the personalized message text, nothing else."
+)
+
+def personalize(client: anthropic.Anthropic, username: str, base_message: str) -> str:
+    response = client.messages.create(
+        model="claude-haiku-4-5",
+        max_tokens=4096,
+        system=[
+            {
+                "type": "text",
+                "text": SYSTEM_PROMPT,
+                "cache_control": {"type": "ephemeral"},
+            }
+        ],
+        messages=[
+            {
+                "role": "user",
+                "content": (
+                    f"Username: {username}\n\n"
+                    f"Base message:\n{base_message}"
+                ),
+            }
+        ],
+    )
+    return response.content[0].text
+
+
+def main() -> None:
+    if len(sys.argv) < 3:
+        print(f"Usage: {sys.argv[0]} <usernames_file> <message_file> [output_dir]", file=sys.stderr)
+        sys.exit(1)
+
+    usernames_file = sys.argv[1]
+    message_file = sys.argv[2]
+    output_dir = sys.argv[3] if len(sys.argv) > 3 else "."
+
+    os.makedirs(output_dir, exist_ok=True)
+
+    with open(usernames_file) as f:
+        usernames = [line.strip() for line in f if line.strip()]
+
+    with open(message_file) as f:
+        base_message = f.read().strip()
+
+    if not usernames:
+        print("No usernames found.", file=sys.stderr)
+        sys.exit(1)
+
+    client = anthropic.Anthropic()
+
+    for username in usernames:
+        print(f"Personalizing for {username}...", file=sys.stderr)
+        text = personalize(client, username, base_message)
+        out_path = os.path.join(output_dir, f"{username}.txt")
+        with open(out_path, "w") as f:
+            f.write(text)
+        print(f"  -> {out_path}", file=sys.stderr)
+
+    print(f"\nDone. {len(usernames)} messages written to {output_dir}/", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

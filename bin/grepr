@@ -2,4 +2,4 @@
 # Andrew Waldrum
 #
 
-grep -r "$@" .
+grep -r --exclude-dir=.git --exclude-dir=__pycache__ "$@" .

@@ -7,3 +7,4 @@
 while read line; do
     echo $line | tr ' ' '\n'
 done
+
