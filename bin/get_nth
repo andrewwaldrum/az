@@ -1,0 +1,20 @@
+#!/bin/bash
+#
+
+# Get the nth field from a delimited string from arguments or piped input
+# example usage: _get_nth 2 "a b c"  # returns "b"
+function _get_nth()
+{
+    local n=$1
+    shift
+    # echo "$@" | cut -d " " -f"$n"
+    # awk -v n="$n" '{print $n}' <<< "$@"
+    # If input is piped, read from stdin
+    if [ -t 0 ]; then
+        awk -v n="$n" '{print $n}' <<< "$@"
+    else
+        awk -v n="$n" '{print $n}' 
+    fi
+}
+_get_nth $@
+
