@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# git_commit - commit each file on its own, with a default message.
+# Only that file is committed; anything else already staged stays staged.
+#
+#   git_commit file1 file2        # two commits
+#   git_modified | git_commit     # one commit per modified file
+#
+# Messages: "add <file>", "update <file>", or "remove <file>".
+
+source "$(dirname "$0")/ez"
+
+commit_message() {
+    local dir="$1" base="$2" file="$3"
+    if ! git -C "$dir" ls-files --error-unmatch -- "$base" >/dev/null 2>&1; then
+        echo "add $file"
+    elif [[ ! -e "$dir/$base" ]]; then
+        echo "remove $file"
+    else
+        echo "update $file"
+    fi
+}
+
+git_commit_file() {
+    local file="$1"
+    if [[ -z "$file" ]]; then
+        echo "git_commit: no file given" >&2
+        return 1
+    fi
+    local dir base msg
+    dir=$(dirname "$file")
+    base=$(basename "$file")
+    msg=$(commit_message "$dir" "$base" "$file")
+    git -C "$dir" add -- "$base" &&
+        git -C "$dir" commit --quiet -m "$msg" -- "$base" &&
+        echo "committed: $msg"
+}
+
+ez git_commit_file "$@"

@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
-# git_revert_file.sh
-# Source this file to get the git_revert_file function, or run it directly.
+# git_revert - discard unstaged changes to each file.
 #
-# Usage (direct):
-#   bash git_revert_file.sh <file>
-#
-# Usage (via ez/run.py):
-#   ez git_revert_file.sh <file1> <file2> ...
-#   echo -e "file1\nfile2" | ez git_revert_file.sh
+#   git_revert file1 file2
+#   git_modified | git_revert
+
+source "$(dirname "$0")/ez"
 
 git_revert_file() 
 {
@@ -48,10 +45,4 @@ git_revert_file()
     fi
 }
 
-ez "$0" --run-one "$@"
-
-# Allow direct execution as well as sourcing
-# if [[ "${BASH_SOURCE[0]}" == "${0}" || "${ZSH_EVAL_CONTEXT}" == "toplevel" ]]; then
-#     git_revert_file "$1"
-#     exit $?
-# fi
+ez git_revert_file "$@"

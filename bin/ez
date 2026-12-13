@@ -1,64 +1,82 @@
-#!/usr/bin/env python3
-"""
-ez - Execute a command once, or repeatedly over extra arguments / piped input.
+#!/usr/bin/env bash
+# ez - run a command once per argument or once per line of piped input.
+#
+# Write a function that handles ONE input, then let ez do the looping:
+#
+#   #!/usr/bin/env bash
+#   source ez
+#   my_fn() { echo "got: $1"; }
+#   ez my_fn "$@"
+#
+# Usage:
+#   ez <cmd>                       # run once, no arguments
+#   ez <cmd> a b c                 # cmd a; cmd b; cmd c
+#   printf 'a\nb\n' | ez <cmd>     # cmd a; cmd b
+#   ez <cmd> < list.txt            # cmd per line of the file
+#
+#   ez_arg <cmd> <first>           # same, but <first> is always passed as $1
+#   ez_arg <cmd> <first> a b       # cmd first a; cmd first b
+#   printf 'a\nb\n' | ez_arg <cmd> <first>
+#
+# <cmd> can be an executable, a function defined in the sourcing script,
+# or an exported function (export -f) when ez is run as a command.
+# Blank input lines are skipped. Each call gets /dev/null as stdin so it
+# can't swallow the remaining piped lines.
+# Exit status: 0 if every call succeeded, otherwise the last failing status.
 
-Usage:
-  ez <executable>                        # run once, no arguments
-  ez <executable> arg1 arg2 ...          # run once per extra argument
-  echo -e "arg1\narg2" | ez <executable> # run once per line from stdin
-  ez <executable> arg1 | ez ...      # pipeable
-"""
+_ez_check() {
+    if [[ -z "$1" ]]; then
+        echo "ez: no command given" >&2
+        return 1
+    fi
+    if ! type -t "$1" >/dev/null; then
+        echo "ez: '$1' is not a command or function" >&2
+        return 127
+    fi
+}
 
-import subprocess
-import sys
-import os
+# _ez_each <prefix_len> <cmd...prefix> <items...>
+# Calls "<prefix> item" for each item, or for each stdin line if no items.
+_ez_each() {
+    local n=$1; shift
+    local prefix=("${@:1:n}")
+    shift "$n"
+    local status=0 code line
 
+    if [[ $# -gt 0 ]]; then
+        for line in "$@"; do
+            "${prefix[@]}" "$line" </dev/null || { code=$?; status=$code; }
+        done
+    elif [[ -p /dev/stdin || -f /dev/stdin ]]; then
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            [[ -z "$line" ]] && continue
+            "${prefix[@]}" "$line" </dev/null || { code=$?; status=$code; }
+        done
+    else
+        "${prefix[@]}" || status=$?
+    fi
+    return "$status"
+}
 
-def run(executable: str, arg: str = None) -> int:
-    cmd = [executable] if arg is None else [executable, arg]
-    result = subprocess.run(cmd)
-    return result.returncode
+ez() {
+    _ez_check "$1" || return
+    _ez_each 1 "$@"
+}
 
+ez_arg() {
+    _ez_check "$1" || return
+    if [[ $# -lt 2 ]]; then
+        echo "ez_arg: usage: ez_arg <cmd> <first> [items...]" >&2
+        return 1
+    fi
+    _ez_each 2 "$@"
+}
 
-def ez() -> None:
-    if len(sys.argv) < 2:
-        print(f"Usage: {sys.argv[0]} <executable> [arg1 arg2 ...]", file=sys.stderr)
-        sys.exit(1)
-
-    executable = sys.argv[1]
-
-    if not os.path.isfile(executable) and not any(
-        os.access(os.path.join(d, executable), os.X_OK)
-        for d in os.environ.get("PATH", "").split(os.pathsep)
-    ):
-        print(f"Error: '{executable}' not found or not executable.", file=sys.stderr)
-        sys.exit(1)
-
-    extra_args = sys.argv[2:]
-
-    # Extra CLI arguments supplied — loop over them
-    if extra_args:
-        exit_code = 0
-        for arg in extra_args:
-            code = run(executable, arg)
-            if code != 0:
-                exit_code = code
-        sys.exit(exit_code)
-
-    # Stdin is a pipe/file (not a terminal) — loop over lines
-    if not sys.stdin.isatty():
-        exit_code = 0
-        for line in sys.stdin:
-            arg = line.rstrip("\n")
-            if arg:  # skip blank lines
-                code = run(executable, arg)
-                if code != 0:
-                    exit_code = code
-        sys.exit(exit_code)
-
-    # No extra input — run once with no arguments
-    sys.exit(run(executable))
-
-
-if __name__ == "__main__":
-    ez()
+# Executed directly (not sourced): dispatch on the name we were called as.
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    case "$(basename "$0")" in
+        ez_arg) ez_arg "$@" ;;
+        *)      ez "$@" ;;
+    esac
+    exit
+fi

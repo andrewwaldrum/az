@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# ez_arg <cmd> <first> [items...]
+# Runs "<cmd> <first> item" for each item or piped line. See ez.
+source "$(dirname "$0")/ez"
+ez_arg "$@"

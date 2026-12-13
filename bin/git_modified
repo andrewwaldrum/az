@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# git_modified - list tracked files with unstaged changes (incl. deletions),
+# one per line, as paths usable from the current directory.
+#
+#   git_modified              # under the current directory
+#   git_modified dir1 dir2    # under each directory
+#   git_modified | git_add
+
+source "$(dirname "$0")/ez"
+
+git_modified_in() {
+    local dir="${1:-.}"
+    local prefix=""
+    [[ "$dir" != "." ]] && prefix="${dir%/}/"
+    git -C "$dir" ls-files --modified | sort -u | sed "s|^|$prefix|"
+}
+
+ez git_modified_in "$@"
