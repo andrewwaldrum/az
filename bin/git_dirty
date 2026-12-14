@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# git_dirty - list changed and untracked files with a one-letter status.
+#
+#   git_dirty                         # under the current directory
+#   git_dirty dir1 dir2               # under each directory
+#   git_dirty | grep '^?' | cut -c3- | git_add
+#
+# Output is "<letter> <path>", with paths usable from the current directory.
+# Letters: M modified, A added, D deleted, R renamed, C copied,
+#          T type changed, U conflict, ? untracked.
+# When a file is both staged and changed, the staged letter is shown,
+# except that a deletion always shows D.
+
+source "$(dirname "$0")/ez"
+
+set -o pipefail
+
+function git_dirty_letter()
+{
+    local _xy="$1"
+    local _x="${_xy:0:1}"
+    local _y="${_xy:1:1}"
+    if [[ "$_xy" == "??" ]]; then
+        echo "?"
+    elif [[ "$_x" == "U" || "$_y" == "U" || "$_xy" == "AA" || "$_xy" == "DD" ]]; then
+        echo "U"
+    elif [[ "$_y" == "D" || "$_x" == " " ]]; then
+        echo "$_y"
+    else
+        echo "$_x"
+    fi
+}
+
+# Turns one "git status --short" line into "<letter> <prefix><path>".
+function git_dirty_line()
+{
+    local _prefix="$1"
+    local _line="$2"
+    local _path="${_line:3}"
+    _path="${_path##* -> }"
+    if [[ "$_path" == \"*\" ]]; then
+        _path="${_path:1:${#_path}-2}"
+    fi
+    echo "$(git_dirty_letter "${_line:0:2}") $_prefix$_path"
+}
+
+function git_dirty_in()
+{
+    local _dir="${1:-.}"
+    local _prefix=""
+    if [[ "$_dir" != "." ]]; then
+        _prefix="${_dir%/}/"
+    fi
+    git -C "$_dir" -c color.status=false status --short --untracked-files=all -- . |
+        ez_arg git_dirty_line "$_prefix"
+}
+
+ez git_dirty_in "$@"
