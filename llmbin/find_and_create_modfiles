@@ -1,15 +1,30 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# find_and_create_modfiles - regenerate Modfiles for every .gguf under each models dir.
+#
+#   find_and_create_modfiles ~/Dev/llmconfig/modfiles                 # models in current dir
+#   find_and_create_modfiles ~/Dev/llmconfig/modfiles ~/models ~/more
+#
+# Empties the "ollama create" script first, then prints it when done.
 
-function _find_and_create_modfiles()
+source "$(dirname "$0")/../bin/ez"
+
+function find_and_create_modfiles_in()
 {
-    local _mod_path=$1
-    reset_modscript $_mod_path
-    find_ggufs | piped_to_fn create_modfile $_mod_path
-    mod_script=$(_mod_script $_mod_path)
-    cat $mod_script
+    local _mod_dir="$1"
+    local _models_dir="$2"
+    find_ggufs "$_models_dir" | create_modfile "$_mod_dir"
 }
 
-_find_and_create_modfiles $@
+function find_and_create_modfiles_all()
+{
+    local _mod_dir="$1"
+    if [[ -z "$_mod_dir" ]]; then
+        echo "find_and_create_modfiles: no modfile directory given" >&2
+        return 1
+    fi
+    reset_modscript "$_mod_dir" &&
+        ez_arg find_and_create_modfiles_in "$@" &&
+        cat "$(mod_script "$_mod_dir")"
+}
 
-cd /Users/andrew/Library/Application\ Support/Jan/data/models
-find_and_create_modfiles ~/Dev/llmconfig/modfiles
+find_and_create_modfiles_all "$@"

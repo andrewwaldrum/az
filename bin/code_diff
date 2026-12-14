@@ -1,1 +1,17 @@
-code --diff $@
+#!/usr/bin/env bash
+# code_diff - open two files side by side in the VS Code diff view.
+#
+#   code_diff old.txt new.txt
+
+function code_diff_files()
+{
+    local _left="$1"
+    local _right="$2"
+    if [[ -z "$_left" || -z "$_right" ]]; then
+        echo "code_diff: two files needed" >&2
+        return 1
+    fi
+    code --diff "$_left" "$_right"
+}
+
+code_diff_files "$@"

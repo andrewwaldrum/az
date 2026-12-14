@@ -1,12 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# remove_ext - strip the last extension from a file name.
+#
+#   remove_ext model.Q4.gguf          # model.Q4
+#   ls | remove_ext
 
-#function _remove_ext()
-#{
-#    sed 's/\.[^.]*$//'
-#}
+source "$(dirname "$0")/ez"
 
-#_remove_ext $@
+function remove_ext_name()
+{
+    local _name="$1"
+    echo "${_name%.*}"
+}
 
-sed 's/\.[^.]*$//'
-
-# simplifies the name to just the file name without extention
+ez remove_ext_name "$@"

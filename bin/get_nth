@@ -1,20 +1,16 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# get_nth - print the nth whitespace-separated field of each line.
 #
+#   get_nth 2 "a b c"                 # b
+#   ls -l | get_nth 9
 
-# Get the nth field from a delimited string from arguments or piped input
-# example usage: _get_nth 2 "a b c"  # returns "b"
-function _get_nth()
+source "$(dirname "$0")/ez"
+
+function get_nth_field()
 {
-    local n=$1
-    shift
-    # echo "$@" | cut -d " " -f"$n"
-    # awk -v n="$n" '{print $n}' <<< "$@"
-    # If input is piped, read from stdin
-    if [ -t 0 ]; then
-        awk -v n="$n" '{print $n}' <<< "$@"
-    else
-        awk -v n="$n" '{print $n}' 
-    fi
+    local _n="$1"
+    local _text="$2"
+    awk -v n="$_n" '{ print $n }' <<< "$_text"
 }
-_get_nth $@
 
+ez_arg get_nth_field "$@"

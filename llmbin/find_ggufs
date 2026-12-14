@@ -1,13 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# find_ggufs - list the absolute path of every .gguf file under each directory.
+#
+#   find_ggufs                        # under the current directory
+#   find_ggufs ~/models ~/more_models
 
-function _find_ggufs()
+source "$(dirname "$0")/../bin/ez"
+
+function find_ggufs_in()
 {
-    function __find_ggufs()
-    {
-        find . -name "*.gguf"
-    }
-    __find_ggufs | _quotes | xargs realpath | _quotes
-
+    local _dir="${1:-.}"
+    find "$_dir" -name '*.gguf' | ez realpath
 }
 
-_find_ggufs $@
+ez find_ggufs_in "$@"

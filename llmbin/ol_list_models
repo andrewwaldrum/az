@@ -1,11 +1,12 @@
-#!/bin/bash
-# Andrew Waldrum
+#!/usr/bin/env bash
+# ol_list_models - list installed ollama model names, starting the server if needed.
+#
+#   ol_list_models
 
-function _list_models()
+function ol_list_models_names()
 {
-    #echo "Available models:"
-    ollama_serve 
-    ollama list | tail +2 | cut_after :
+    ollama_serve
+    ollama list | tail -n +2 | cut_after :
 }
 
-_list_models
+ol_list_models_names

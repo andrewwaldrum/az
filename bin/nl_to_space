@@ -1,11 +1,11 @@
-#!/bin/bash
-# Andrew Waldrum
+#!/usr/bin/env bash
+# nl_to_space - join piped lines into one space-separated line.
 #
-# accepts piped input and makes each new line a space a
-# useful for parsing output from other commands
+#   ls | nl_to_space
 
-tr '\n' ' ' 
+function nl_to_space_stream()
+{
+    tr '\n' ' '
+}
 
-#while read line; do
-#    echo $line | 
-#done
+nl_to_space_stream

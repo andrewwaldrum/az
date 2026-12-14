@@ -1,13 +1,21 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# reset_modscript - empty the generated "ollama create" script for a modfile dir.
+#
+#   reset_modscript ~/Dev/llmconfig/modfiles
 
-function _reset_modscript()
+source "$(dirname "$0")/../bin/ez"
+
+function reset_modscript_dir()
 {
-    local _mod_path=$1
-    local mod_script=$(_mod_script $_mod_path)
-    echo "resetting mod script" $mod_script
-    rm -f $mod_script
-    touch $mod_script
+    local _mod_dir="$1"
+    if [[ -z "$_mod_dir" ]]; then
+        echo "reset_modscript: no modfile directory given" >&2
+        return 1
+    fi
+    local _script
+    _script="$(mod_script "$_mod_dir")"
+    : > "$_script" &&
+        echo "reset: $_script"
 }
 
-_reset_modscript $@
-
+ez reset_modscript_dir "$@"

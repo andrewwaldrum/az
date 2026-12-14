@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# ez_arg <cmd> <first> [items...]
-# Runs "<cmd> <first> item" for each item or piped line. See ez.
+# ez_arg - run a command with a fixed first argument for each item or piped line.
+#
+#   ez_arg <cmd> <first> a b                  # cmd first a; cmd first b
+#   printf 'a\nb\n' | ez_arg <cmd> <first>
+
 source "$(dirname "$0")/ez"
+
 ez_arg "$@"

@@ -1,38 +1,46 @@
 #!/usr/bin/env bash
 # git_commit - commit each file on its own, with a default message.
+#
+#   git_commit file1 file2            # two commits
+#   git_modified | git_commit         # one commit per modified file
+#
+# Messages are "add <file>", "update <file>", or "remove <file>".
 # Only that file is committed; anything else already staged stays staged.
-#
-#   git_commit file1 file2        # two commits
-#   git_modified | git_commit     # one commit per modified file
-#
-# Messages: "add <file>", "update <file>", or "remove <file>".
 
 source "$(dirname "$0")/ez"
 
-commit_message() {
-    local dir="$1" base="$2" file="$3"
-    if ! git -C "$dir" ls-files --error-unmatch -- "$base" >/dev/null 2>&1; then
-        echo "add $file"
-    elif [[ ! -e "$dir/$base" ]]; then
-        echo "remove $file"
+function git_commit_message()
+{
+    local _file="$1"
+    local _dir
+    local _base
+    _dir="$(dirname "$_file")"
+    _base="$(basename "$_file")"
+    if ! git -C "$_dir" ls-files --error-unmatch -- "$_base" >/dev/null 2>&1; then
+        echo "add $_file"
+    elif [[ ! -e "$_file" ]]; then
+        echo "remove $_file"
     else
-        echo "update $file"
+        echo "update $_file"
     fi
 }
 
-git_commit_file() {
-    local file="$1"
-    if [[ -z "$file" ]]; then
+function git_commit_file()
+{
+    local _file="$1"
+    if [[ -z "$_file" ]]; then
         echo "git_commit: no file given" >&2
         return 1
     fi
-    local dir base msg
-    dir=$(dirname "$file")
-    base=$(basename "$file")
-    msg=$(commit_message "$dir" "$base" "$file")
-    git -C "$dir" add -- "$base" &&
-        git -C "$dir" commit --quiet -m "$msg" -- "$base" &&
-        echo "committed: $msg"
+    local _dir
+    local _base
+    local _msg
+    _dir="$(dirname "$_file")"
+    _base="$(basename "$_file")"
+    _msg="$(git_commit_message "$_file")"
+    git -C "$_dir" add -- "$_base" &&
+        git -C "$_dir" commit --quiet -m "$_msg" -- "$_base" &&
+        echo "committed: $_msg"
 }
 
 ez git_commit_file "$@"

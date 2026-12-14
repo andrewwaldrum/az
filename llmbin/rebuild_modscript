@@ -1,14 +1,25 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# rebuild_modscript - sort and dedupe the generated "ollama create" script.
+#
+#   rebuild_modscript ~/Dev/llmconfig/modfiles
+#
+# The previous version is kept next to it with a .bak suffix.
 
-function _rebuild_modscript()
+source "$(dirname "$0")/../bin/ez"
+
+function rebuild_modscript_dir()
 {
-    local _mod_path=$1
-    local mod_script=$(_mod_script $_mod_path)
-    mv $mod_script ${mod_script}.bak
-    echo "#!/bin/bash" > $mod_script
-    cat ${mod_script}.bak | sort | uniq >> $mod_script
-    chmod +x $mod_script
+    local _mod_dir="$1"
+    if [[ -z "$_mod_dir" ]]; then
+        echo "rebuild_modscript: no modfile directory given" >&2
+        return 1
+    fi
+    local _script
+    _script="$(mod_script "$_mod_dir")"
+    mv -- "$_script" "$_script.bak" &&
+        { echo '#!/usr/bin/env bash'; grep -v '^#!' "$_script.bak" | sort -u; } > "$_script" &&
+        chmod +x "$_script" &&
+        echo "rebuilt: $_script"
 }
 
-_rebuild_modscript $@
-
+ez rebuild_modscript_dir "$@"

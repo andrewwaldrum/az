@@ -1,5 +1,13 @@
-#!/bin/bash
-# Andrew Waldrum
+#!/usr/bin/env bash
+# make_modfile - regenerate Modfiles for every model Jan has downloaded.
+#
+#   make_modfile
 
-cd /Users/andrew/Library/Application\ Support/Jan/data/models
-find_and_create_modfiles ~/Dev/llmconfig/modfiles
+function make_modfile_jan()
+{
+    find_and_create_modfiles \
+        "$HOME/Dev/llmconfig/modfiles" \
+        "$HOME/Library/Application Support/Jan/data/models"
+}
+
+make_modfile_jan

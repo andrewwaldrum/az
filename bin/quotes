@@ -1,13 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# quotes - wrap each item in double quotes.
+#
+#   quotes "a b" c                    # "a b"  "c"
+#   ls | quotes
 
-function __quotes()
+source "$(dirname "$0")/ez"
+
+function quotes_text()
 {
-    # read one line of text only, and pass it to the function
-    while read -r line
-    do
-        echo \"$line\"
-    done
+    local _text="$1"
+    echo "\"$_text\""
 }
 
-__quotes $@
-
+ez quotes_text "$@"

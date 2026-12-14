@@ -1,11 +1,16 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# cut_after - drop everything from the first delimiter onward.
+#
+#   cut_after : "llama3:latest"       # llama3
+#   ollama list | cut_after :
 
-function _cut_after()
+source "$(dirname "$0")/ez"
+
+function cut_after_text()
 {
-    local _arg=$1
-    shift
-    cut -d"${_arg}" -f1 
+    local _delim="$1"
+    local _text="$2"
+    echo "${_text%%"$_delim"*}"
 }
 
-_cut_after $@
-
+ez_arg cut_after_text "$@"

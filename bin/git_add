@@ -8,14 +8,15 @@ source "$(dirname "$0")/ez"
 
 # Stage one file. Runs git from the file's directory so the path is
 # resolved correctly and the right repo is used. Deleted files are staged too.
-git_add_file() {
-    local file="$1"
-    if [[ -z "$file" ]]; then
+function git_add_file()
+{
+    local _file="$1"
+    if [[ -z "$_file" ]]; then
         echo "git_add: no file given" >&2
         return 1
     fi
-    git -C "$(dirname "$file")" add -- "$(basename "$file")" &&
-        echo "added: $file"
+    git -C "$(dirname "$_file")" add -- "$(basename "$_file")" &&
+        echo "added: $_file"
 }
 
 ez git_add_file "$@"

@@ -1,10 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# name_only - turn a file path into a simple name with no dir, extension, or periods.
+#
+#   name_only /models/llama-3.1.Q4.gguf   # llama-3_1_Q4
+#   find . -name '*.gguf' | name_only
 
-function _get_simple_name_from_file_path()
+source "$(dirname "$0")/ez"
+
+function name_only_path()
 {
-    local _path="$@"
-    echo "$@" | xargs basename | remove_ext | periods_to_underscores
+    local _path="$1"
+    basename -- "$_path" | remove_ext | periods_to_underscores
 }
 
-_get_simple_name_from_file_path $@
-
+ez name_only_path "$@"

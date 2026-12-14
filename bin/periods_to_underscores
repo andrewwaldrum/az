@@ -1,10 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# periods_to_underscores - replace every period with an underscore.
+#
+#   periods_to_underscores v0.1.2     # v0_1_2
+#   ls | periods_to_underscores
 
-#function _periods_to_underscores()
-#{
-    
-#}
+source "$(dirname "$0")/ez"
 
-#_periods_to_underscores $@
+function periods_to_underscores_text()
+{
+    local _text="$1"
+    echo "${_text//./_}"
+}
 
-tr '.' '_' $@
+ez periods_to_underscores_text "$@"

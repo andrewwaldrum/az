@@ -1,41 +1,69 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# split_functions - split a bash file into one script per function.
+#
+#   split_functions lib.bash bin
+#
+# Each script is named after its function, sources ez from its own
+# directory, and runs the function once per argument or piped line.
 
-# Function to split a bash script into single-use script files
-function _split_functions() {
-    local input_file=$1
-    local output_dir=$2
+source "$(dirname "$0")/ez"
 
-    # Create the output directory if it doesn't exist
-    mkdir -p "$output_dir"
-
-    # Read the input file line by line
-    while IFS= read -r line; do
-        # Check if the line contains a function definition
-        if [[ $line =~ ^function\ ([a-zA-Z0-9_]+)\(\) ]]; then
-            # Extract the function name
-            _old_func_name="${BASH_REMATCH[1]}"
-            _new_func_name="_${BASH_REMATCH[1]}"
-            file_name="${BASH_REMATCH[1]}"
-
-            # Create a new file for the function
-            output_file="$output_dir/$file_name"
-            echo "#!/bin/bash" > "$output_file"
-            echo "" >> "$output_file"
-            
-            _line=${line//$_old_func_name/$_new_func_name}
-            echo "$_line" >> "$output_file"
-
-        elif [[ $line =~ ^\} ]]; then
-            # Close the function definition
-            echo "$line" >> "$output_file"
-            echo "" >> "$output_file"
-            echo "${_new_func_name} \$@" >> "$output_file"
-        elif [[ -n $_new_func_name ]]; then
-            # Add the line to the current function file
-            echo "$line" >> "$output_file"
-        fi
-    done < "$input_file"
+function split_functions_names()
+{
+    local _file="$1"
+    sed -nE 's/^(function[[:space:]]+)?([A-Za-z0-9_]+)[[:space:]]*\(\).*/\2/p' "$_file"
 }
 
-# Usage: split_functions <input_file> <output_dir>
-_split_functions "$1" "$2"
+# Prints a function from its first line through the first "}" in column 1.
+function split_functions_body()
+{
+    local _file="$1"
+    local _name="$2"
+    awk -v name="$_name" '
+        !found && $0 ~ "^(function[ \t]+)?" name "[ \t]*\\(\\)" { found = 1 }
+        found { print }
+        found && /^}/ { exit }
+    ' "$_file"
+}
+
+function split_functions_write()
+{
+    local _file="$1"
+    local _out="$2"
+    local _name
+    _name="$(basename "$_out")"
+    {
+        echo '#!/usr/bin/env bash'
+        echo "# $_name - split from $(basename "$_file")."
+        echo '#'
+        echo "#   $_name <input>"
+        echo
+        echo 'source "$(dirname "$0")/ez"'
+        echo
+        split_functions_body "$_file" "$_name"
+        echo
+        echo "ez $_name \"\$@\""
+    } > "$_out" &&
+        chmod +x "$_out" &&
+        echo "wrote: $_out"
+}
+
+function split_functions_file()
+{
+    local _file="$1"
+    local _dir="$2"
+    if [[ ! -f "$_file" ]]; then
+        echo "split_functions: no input file given" >&2
+        return 1
+    fi
+    if [[ -z "$_dir" ]]; then
+        echo "split_functions: no output directory given" >&2
+        return 1
+    fi
+    mkdir -p -- "$_dir" &&
+        split_functions_names "$_file" |
+        sed "s|^|${_dir%/}/|" |
+        ez_arg split_functions_write "$_file"
+}
+
+split_functions_file "$@"

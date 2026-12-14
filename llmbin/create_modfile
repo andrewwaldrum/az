@@ -1,22 +1,26 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# create_modfile - write an ollama Modfile for each .gguf and queue its "ollama create".
+#
+#   create_modfile ~/Dev/llmconfig/modfiles /models/llama.gguf
+#   find_ggufs | create_modfile ~/Dev/llmconfig/modfiles
 
-function _create_modfile()
+source "$(dirname "$0")/../bin/ez"
+
+function create_modfile_one()
 {
-    local _mod_path=$1
-    shift
-    local gguf_file="$@"
-
-    local _mode_name=$(get_simple_name_from_file_path $gguf_file)
-    local modfile_path="${_mod_path}/${_mode_name}-Modfile"
-    
-    echo "FROM $gguf_file" > $modfile_path
-    echo ${_mode_name}
-
-    local mod_script=$(_mod_script $_mod_path)
-
-    echo "ollama create ${_mode_name} -f ${modfile_path}" >> $mod_script
-
+    local _mod_dir="$1"
+    local _gguf="$2"
+    if [[ -z "$_gguf" ]]; then
+        echo "create_modfile: no .gguf file given" >&2
+        return 1
+    fi
+    local _name
+    local _modfile
+    _name="$(name_only "$_gguf")"
+    _modfile="$_mod_dir/$_name-Modfile"
+    echo "FROM \"$_gguf\"" > "$_modfile" &&
+        echo "ollama create $_name -f $_modfile" >> "$(mod_script "$_mod_dir")" &&
+        echo "created: $_name"
 }
 
-_create_modfile $@
-
+ez_arg create_modfile_one "$@"

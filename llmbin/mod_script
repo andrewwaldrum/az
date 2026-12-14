@@ -1,13 +1,20 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# mod_script - print the path of the generated "ollama create" script for a modfile dir.
+#
+#   mod_script ~/Dev/llmconfig/modfiles
+#
+# Keeps the script's file name defined in one place.
 
+source "$(dirname "$0")/../bin/ez"
 
-# a script that is update automatically so references in one place, here.  
-function __mod_script()
+function mod_script_path()
 {
-    local _mod_path=$1
-
-    echo $_mod_path/update_openllama_modfile.sh
+    local _mod_dir="$1"
+    if [[ -z "$_mod_dir" ]]; then
+        echo "mod_script: no modfile directory given" >&2
+        return 1
+    fi
+    echo "$_mod_dir/update_openllama_modfile.sh"
 }
 
-__mod_script $@
-
+ez mod_script_path "$@"
