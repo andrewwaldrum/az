@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+# func_list - list Python functions recursively, optionally matching a name substring.
+#
+#   func_list
+#   func_list parse
+
+import ast
+import sys
+from pathlib import Path
+from typing import Iterator
+
+
+def function_names(path: Path) -> Iterator[str]:
+    try:
+        tree = ast.parse(path.read_bytes(), filename=str(path))
+    except (OSError, SyntaxError, UnicodeError) as error:
+        # print(f"func_list: {path}: {error}", file=sys.stderr)
+        return
+
+    functions = (
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    )
+    for function in sorted(functions, key=lambda node: node.lineno):
+        yield function.name
+
+
+def func_list(match: str = "") -> None:
+    for path in sorted(Path(".").rglob("*")):
+        for name in function_names(path):
+            if match in name:
+                print(f"{name}  {path}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2:
+        sys.exit("usage: func_list [substring]")
+    func_list(*sys.argv[1:])

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# find the exact path to a file and open it in code.
+# find exact file name, if not found search for string matches in file names, then in paths.  
+# 
+#
+#   git_revert file1 file2
+#   git_modified | git_revert
+#
+# Deleted files are restored. Untracked files are left alone.
+
+source "$(dirname "$0")/ez"
+
+function _ccode()
+{
+    local _file="$1"
+    if [[ -z "$_file" ]]; then
+        echo "git_revert: no file given" >&2
+        return 1
+    fi
+    find "$_file" -type f -print -quit | xargs code
+}
+export -f _ccode
+ez _ccode "$@"
