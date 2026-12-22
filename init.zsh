@@ -2,15 +2,14 @@
 # Andrew Waldrum
 #
 
-if [[ -n ${ZSH_VERSION:-} ]]; then
+if [[ -n ${ZSH_VERSION:-} ]]; 
+then
     AZDIR=${${(%):-%x}:A:h}
 else
     AZDIR=$(CDPATH= cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P) || return 1
 fi
-# TODO check and set AZ
 
 export PATH=$PATH:$AZDIR/bin
-# export PATH="$PATH:$AZDIR"
 
 export PATH=${PATH}:/opt/homebrew/bin
 
@@ -22,7 +21,6 @@ source ${AZDIR}/fancy/init.zsh
 
 function show_path() {
     # print PATH one entry per line
-
     for entry in $(echo "$PATH" | tr ':' '\n'); do
         echo "$entry"
     done
