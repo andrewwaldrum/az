@@ -1,23 +1,54 @@
 #!/usr/bin/env bash
-# find the exact path to a file and open it in code.
-# find exact file name, if not found search for string matches in file names, then in paths.  
-# 
-#
-#   git_revert file1 file2
-#   git_modified | git_revert
-#
-# Deleted files are restored. Untracked files are left alone.
+# openes a file or files based in input string and a few rules
+# 0. exact file in current folder. 
+# 1. find executable with exact name in the path
+# 2. find exact name of file in current folder
+# 3. find matching filenames in the current folder
+# 4.  opens new file in current folder
 
-source "$(dirname "$0")/ez"
+function _ccode_autocomplete() 
+{
+    echo ""
+}
 
 function _ccode()
 {
-    local _file="$1"
-    if [[ -z "$_file" ]]; then
-        echo "git_revert: no file given" >&2
-        return 1
-    fi
-    find "$_file" -type f -print -quit | xargs code
+    function find_executable_in_path() 
+    {
+        local _search=$1
+        which ${_search}
+    }
+    function find_file_in_current_folder() 
+    {
+        local _search=$1
+        find . -maxdepth 1 -name "${_search}" -type f -print -quit
+    }
+    function find_exact_file_here()
+    {
+        local _file="$1"
+        if [[ -z "$_file" ]]; then
+            echo "${_file}"
+        fi
+    }
+    function find_files_with_search_string_in_name()
+    {
+        local _search="$1"
+        find . -maxdepth 1 -name "*${_search}*" -type f -print -quit
+    }
+    local _search=$1
+    find_exact_file_here ${_search} | xargs code && return 0
+    find_executable_in_path ${_search}| xargs code && return 0
+    find_file_in_current_folder ${_search}| xargs code && return 0
+    find_files_with_search_string_in_name ${_search}| xargs code && return 0
+    code ${_search} 
 }
-export -f _ccode
-ez _ccode "$@"
+# Run as a command rather than sourced.
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; 
+then
+    export -f _ccode
+    ez _ccode "$@"
+else
+    _ccode_autocomplete $@
+fi
+
+

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Andrew Waldrum
+# removes files and folders passed via arguments or piped input
+
+
+function _rrm() 
+{  
+    local _object="$1"
+    echo_info "removing ${_object}"
+}
+export -f _rrm
+ez _rrm "$@"
