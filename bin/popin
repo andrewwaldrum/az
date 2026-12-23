@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Andrew Waldrum
+
+# a script that cd's to the first argument, then executes all remaining arguments as a command, then returns.  
+# creates any missing directories as needed
+function popin()
+{
+    local _dir="$1"
+    shift
+    if [[ -z "$_dir" ]]; then
+        echo "popin: missing directory argument" >&2
+        return 1
+    fi
+    mkdir -p "$_dir" || return 1
+    cd "$_dir" || return 1
+    "$@"
+}
