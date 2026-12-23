@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Andrew Waldrum
+# Cleans up Python bytecode files (*.pyc) in the project directory.
+
+
+function _find_python_cruft() 
+{
+    find . -name "*.pyc" 
+    find . -name "__pycache__" -type d 
+}
+
+_find_python_cruft "$@" | rrm
