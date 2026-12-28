@@ -7,8 +7,6 @@
 #
 # Paths are printed one per line, usable from the current directory.
 
-source "$(dirname "$0")/ez"
-
 set -o pipefail
 
 function git_modified_in()
@@ -20,5 +18,6 @@ function git_modified_in()
     fi
     git -C "$_dir" ls-files --modified | sort -u | sed "s|^|$_prefix|"
 }
+export -f git_modified_in
 
 ez git_modified_in "$@"

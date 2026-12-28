@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# git_untracked - list tracked files with unstaged changes, including deletions.
+#
+#   git_untracked                      # under the current directory
+#   git_untracked dir1 dir2            # under each directory
+#   git_untracked | git_add
+#
+# Paths are printed one per line, usable from the current directory.
+
+set -o pipefail
+
+function git_untracked_in()
+{
+    local _dir="${1:-.}"
+    local _prefix=""
+    if [[ "$_dir" != "." ]]; then
+        _prefix="${_dir%/}/"
+    fi
+    git_dirty | grep "??" | cut -c3- | sed "s|^|$_prefix|"
+}
+export -f git_untracked_in
+ez git_untracked_in "$@"

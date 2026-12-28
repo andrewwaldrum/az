@@ -11,7 +11,6 @@
 # When a file is both staged and changed, the staged letter is shown,
 # except that a deletion always shows D.
 
-source "$(dirname "$0")/ez"
 
 set -o pipefail
 
@@ -43,7 +42,8 @@ function git_dirty_line()
     fi
     echo "$(git_dirty_letter "${_line:0:2}") $_prefix$_path"
 }
-
+export -f git_dirty_letter
+export -f git_dirty_line    
 function git_dirty_in()
 {
     local _dir="${1:-.}"
@@ -51,8 +51,8 @@ function git_dirty_in()
     if [[ "$_dir" != "." ]]; then
         _prefix="${_dir%/}/"
     fi
-    git -C "$_dir" -c color.status=false status --short --untracked-files=all -- . |
-        ez_arg git_dirty_line "$_prefix"
+    git -C "$_dir" -c color.status=false status --short --untracked-files=all -- . 
+    # | ez_arg git_dirty_line "$_prefix"
 }
-
+export -f git_dirty_in
 ez git_dirty_in "$@"
