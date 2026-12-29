@@ -3,8 +3,6 @@
 #
 #   reset_modscript ~/Dev/llmconfig/modfiles
 
-source "$(dirname "$0")/../bin/ez"
-
 function reset_modscript_dir()
 {
     local _mod_dir="$1"
@@ -18,4 +16,5 @@ function reset_modscript_dir()
         echo "reset: $_script"
 }
 
+export -f reset_modscript_dir
 ez reset_modscript_dir "$@"

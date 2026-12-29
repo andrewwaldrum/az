@@ -4,12 +4,11 @@
 #   spaces_to_nl "a b c"
 #   echo "a b c" | spaces_to_nl
 
-source "$(dirname "$0")/ez"
-
 function spaces_to_nl_text()
 {
     local _text="$1"
     tr ' ' '\n' <<< "$_text"
 }
+export -f spaces_to_nl_text
 
 ez spaces_to_nl_text "$@"

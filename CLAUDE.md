@@ -17,8 +17,8 @@ Avoid options where possible.  Favor creating functions that process a single in
   - Then a bare `#` line.
   - Then usage examples, each on its own line, indented with `#` plus 3 spaces.
 
-- Source shared helpers relative to the script: `source "$(dirname "$0")/ez"`.
-- Leave one blank line between the header, the `source` line, and each function.
+## Structure
+- Prefer processing single input, exporting the function, and using ez or ez_arg when appropriate.
 
 ### Functions
 - Declare them as `function name()`. Use both the `function` keyword and the `()`.

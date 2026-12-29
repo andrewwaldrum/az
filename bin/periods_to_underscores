@@ -4,12 +4,10 @@
 #   periods_to_underscores v0.1.2     # v0_1_2
 #   ls | periods_to_underscores
 
-source "$(dirname "$0")/ez"
-
 function periods_to_underscores_text()
 {
     local _text="$1"
     echo "${_text//./_}"
 }
-
+export -f periods_to_underscores_text
 ez periods_to_underscores_text "$@"

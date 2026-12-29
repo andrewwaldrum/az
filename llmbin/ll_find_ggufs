@@ -4,12 +4,10 @@
 #   find_ggufs                        # under the current directory
 #   find_ggufs ~/models ~/more_models
 
-source "$(dirname "$0")/../bin/ez"
-
 function find_ggufs_in()
 {
     local _dir="${1:-.}"
     find "$_dir" -name '*.gguf' | ez realpath
 }
-
+export -f find_ggufs_in
 ez find_ggufs_in "$@"

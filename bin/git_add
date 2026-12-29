@@ -4,8 +4,6 @@
 #   git_add file1 file2
 #   git_modified | git_add
 
-source "$(dirname "$0")/ez"
-
 # Stage one file. Runs git from the file's directory so the path is
 # resolved correctly and the right repo is used. Deleted files are staged too.
 function git_add_file()
@@ -18,5 +16,5 @@ function git_add_file()
     git -C "$(dirname "$_file")" add -- "$(basename "$_file")" &&
         echo "added: $_file"
 }
-
+export -f git_add_file
 ez git_add_file "$@"

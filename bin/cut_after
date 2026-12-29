@@ -4,7 +4,6 @@
 #   cut_after : "llama3:latest"       # llama3
 #   ollama list | cut_after :
 
-source "$(dirname "$0")/ez"
 
 function cut_after_text()
 {
@@ -12,5 +11,5 @@ function cut_after_text()
     local _text="$2"
     echo "${_text%%"$_delim"*}"
 }
-
+export -f cut_after_text
 ez_arg cut_after_text "$@"

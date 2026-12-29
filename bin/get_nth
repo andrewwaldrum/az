@@ -4,7 +4,6 @@
 #   get_nth 2 "a b c"                 # b
 #   ls -l | get_nth 9
 
-source "$(dirname "$0")/ez"
 
 function get_nth_field()
 {
@@ -12,5 +11,6 @@ function get_nth_field()
     local _text="$2"
     awk -v n="$_n" '{ print $n }' <<< "$_text"
 }
+export -f get_nth_field
 
 ez_arg get_nth_field "$@"

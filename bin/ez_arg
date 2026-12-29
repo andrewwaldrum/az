@@ -4,6 +4,7 @@
 #   ez_arg <cmd> <first> a b                  # cmd first a; cmd first b
 #   printf 'a\nb\n' | ez_arg <cmd> <first>
 
+# TODO: move function to here.  
 source "$(dirname "$0")/ez"
 
 ez_arg "$@"

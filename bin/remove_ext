@@ -4,8 +4,6 @@
 #   remove_ext model.Q4.gguf          # model.Q4
 #   ls | remove_ext
 
-source "$(dirname "$0")/ez"
-
 function remove_ext_name()
 {
     local _name="$1"

@@ -6,8 +6,6 @@
 #
 # Deleted files are restored. Untracked files are left alone.
 
-source "$(dirname "$0")/ez"
-
 function git_revert_file()
 {
     local _file="$1"
@@ -18,5 +16,5 @@ function git_revert_file()
     git -C "$(dirname "$_file")" checkout -- "$(basename "$_file")" &&
         echo "reverted: $_file"
 }
-
+export -f git_revert_file
 ez git_revert_file "$@"

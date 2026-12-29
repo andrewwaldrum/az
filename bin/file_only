@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# file_only - turn a file path into a simple name with no dir, extension, or periods.
+# Also trims extra characters from before and after any string that is formatted like a path to a file. 
+#
+#   file_only /models/llama-3.1.Q4.gguf:ABC   # llama-3.1.Q4.gguf
+#   grep ABC '*.gguf' | file_only
+
+function file_only_path()
+{
+    local _path="$1"
+    local _file_name_only=
+    echo "$_file_name_only" 
+}
+export -f file_only_path
+ez file_only_path "$@"

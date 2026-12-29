@@ -4,8 +4,6 @@
 #   create_modfile ~/Dev/llmconfig/modfiles /models/llama.gguf
 #   find_ggufs | create_modfile ~/Dev/llmconfig/modfiles
 
-source "$(dirname "$0")/../bin/ez"
-
 function create_modfile_one()
 {
     local _mod_dir="$1"
@@ -22,5 +20,5 @@ function create_modfile_one()
         echo "ollama create $_name -f $_modfile" >> "$(mod_script "$_mod_dir")" &&
         echo "created: $_name"
 }
-
+export -f create_modfile_one
 ez_arg create_modfile_one "$@"

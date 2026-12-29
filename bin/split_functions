@@ -6,8 +6,6 @@
 # Each script is named after its function, sources ez from its own
 # directory, and runs the function once per argument or piped line.
 
-source "$(dirname "$0")/ez"
-
 function split_functions_names()
 {
     local _file="$1"
@@ -37,9 +35,7 @@ function split_functions_write()
         echo "# $_name - split from $(basename "$_file")."
         echo '#'
         echo "#   $_name <input>"
-        echo
-        echo 'source "$(dirname "$0")/ez"'
-        echo
+        echo        echo
         split_functions_body "$_file" "$_name"
         echo
         echo "ez $_name \"\$@\""
@@ -65,5 +61,4 @@ function split_functions_file()
         sed "s|^|${_dir%/}/|" |
         ez_arg split_functions_write "$_file"
 }
-
 split_functions_file "$@"

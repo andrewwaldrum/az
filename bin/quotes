@@ -4,12 +4,10 @@
 #   quotes "a b" c                    # "a b"  "c"
 #   ls | quotes
 
-source "$(dirname "$0")/ez"
-
 function quotes_text()
 {
     local _text="$1"
     echo "\"$_text\""
 }
-
+export -f quotes_text
 ez quotes_text "$@"

@@ -14,15 +14,13 @@
 #   # my_script - do something to one thing.
 #   #
 #   #   my_script a b
-#
-#   source "$(dirname "$0")/ez"
-#
+##
 #   function my_script_one()
 #   {
 #       local _item="$1"
 #       echo "got: $_item"
 #   }
-#
+#   export -f my_script_one
 #   ez my_script_one "$@"
 #
 # <cmd> can be an executable, a function defined in the sourcing script,

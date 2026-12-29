@@ -7,8 +7,6 @@
 # Messages are "add <file>", "update <file>", or "remove <file>".
 # Only that file is committed; anything else already staged stays staged.
 
-source "$(dirname "$0")/ez"
-
 function git_commit_message()
 {
     local _file="$1"
@@ -42,5 +40,5 @@ function git_commit_file()
         git -C "$_dir" commit --quiet -m "$_msg" -- "$_base" &&
         echo "committed: $_msg"
 }
-
+export -f git_commit_file, git_commit_message
 ez git_commit_file "$@"
