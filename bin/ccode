@@ -1,54 +1,54 @@
 #!/usr/bin/env bash
-# openes a file or files based in input string and a few rules
-# 0. exact file in current folder. 
-# 1. find executable with exact name in the path
-# 2. find exact name of file in current folder
-# 3. find matching filenames in the current folder
-# 4.  opens new file in current folder
+# ccode - open a PATH script, ffind matches, or a new file in VS Code.
+#
+#   ccode ffind
+#   ccode graph
+#   git_modified | ccode
 
-function _ccode_autocomplete() 
+source "$(dirname "${BASH_SOURCE[0]}")/ez"
+
+function ccode_find_script()
 {
-    echo ""
+    local _search="$1"
+    local _dirs _dir _file
+    [[ "$_search" != */* ]] || return 1
+
+    IFS=: read -r -a _dirs <<< "$PATH"
+    for _dir in "${_dirs[@]}"; do
+        _file="${_dir:-.}/$_search"
+        [[ -f "$_file" && -x "$_file" ]] || continue
+        [[ "$(head -c 2 "$_file")" == '#!' ]] || continue
+        printf '%s\n' "$_file"
+        return 0
+    done
+    return 1
 }
 
-function _ccode()
+function ccode_find_files()
 {
-    function find_executable_in_path() 
-    {
-        local _search=$1
-        which ${_search}
-    }
-    function find_file_in_current_folder() 
-    {
-        local _search=$1
-        find . -maxdepth 1 -name "${_search}" -type f -print -quit
-    }
-    function find_exact_file_here()
-    {
-        local _file="$1"
-        if [[ -z "$_file" ]]; then
-            echo "${_file}"
-        fi
-    }
-    function find_files_with_search_string_in_name()
-    {
-        local _search="$1"
-        find . -maxdepth 1 -name "*${_search}*" -type f -print -quit
-    }
-    local _search=$1
-    find_exact_file_here ${_search} | xargs code && return 0
-    find_executable_in_path ${_search}| xargs code && return 0
-    find_file_in_current_folder ${_search}| xargs code && return 0
-    find_files_with_search_string_in_name ${_search}| xargs code && return 0
-    code ${_search} 
+    local _search="$1"
+    ccode_find_script "$_search" && return 0
+    "$(dirname "${BASH_SOURCE[0]}")/ffind" "$_search" && return 0
+    printf '%s\n' "$_search"
 }
-# Run as a command rather than sourced.
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; 
-then
-    export -f _ccode
-    ez _ccode "$@"
-else
-    _ccode_autocomplete $@
+
+function ccode_one()
+{
+    local _search="$1"
+    local _file
+    local _files=()
+    if [[ -z "$_search" ]]; then
+        echo "ccode: no file given" >&2
+        return 1
+    fi
+
+    while IFS= read -r _file; do
+        [[ "$_file" == -* ]] && _file="./$_file"
+        _files+=("$_file")
+    done < <(ccode_find_files "$_search")
+    code "${_files[@]}"
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    ez ccode_one "$@"
 fi
-
-

@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+# py_find_dependencies - list direct imports in a Python file or directory.
+#
+#   py_find_dependencies app.py
+#   py_find_dependencies --paths src/pkg
+
+import argparse
+import ast
+import sys
+from importlib.machinery import BuiltinImporter, FrozenImporter, PathFinder
+from importlib.util import resolve_name
+from pathlib import Path
+
+from _py_sources import import_root, python_files
+
+
+def find_spec(name, paths):
+    """Walk package directories without executing package initializers."""
+    spec = BuiltinImporter.find_spec(name) or FrozenImporter.find_spec(name)
+    if spec:
+        return spec
+    # Look up each component separately. Dotted namespace lookups require
+    # importing their parents, which could run project code.
+    for part in name.split("."):
+        spec = PathFinder.find_spec(part, paths) if paths else None
+        if spec is None:
+            return getattr(sys.modules.get(name), "__spec__", None)
+        paths = list(spec.submodule_search_locations or ())
+    return spec
+
+
+def location(spec):
+    if spec is None:
+        return "<unresolved>"
+    if spec.origin:
+        return spec.origin
+    return ", ".join(spec.submodule_search_locations)
+
+
+def dependencies(source):
+    tree = ast.parse(source.read_bytes(), filename=str(source))
+    root = import_root(source)
+    package = ".".join(source.parent.relative_to(root).parts)
+    paths = [str(root), str(source.parent), str(Path.cwd()), *sys.path[1:]]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for item in node.names:
+                yield item.name, location(find_spec(item.name, paths))
+        elif isinstance(node, ast.ImportFrom):
+            base = "." * node.level + (node.module or "")
+            if node.level and package:
+                base = resolve_name(base, package)
+            for item in node.names:
+                child = base.rstrip(".") + "." + item.name
+                if base.startswith("."):
+                    yield base if node.module else base + item.name, "<unresolved>"
+                    continue
+                spec = find_spec(child, paths) if item.name != "*" else None
+                if spec:
+                    yield child, location(spec)
+                else:
+                    yield base, location(find_spec(base, paths))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="List direct Python imports.")
+    parser.add_argument("target", type=Path, help="Python file or directory")
+    parser.add_argument("--paths", action="store_true", help="show module locations")
+    args = parser.parse_args()
+    target = args.target.resolve()
+    if target.is_dir():
+        sources = python_files(target)
+    elif target.is_file() and target.suffix == ".py":
+        sources = [target]
+    else:
+        parser.error(f"expected a Python file or directory: {target}")
+
+    results = set()
+    status = 0
+    for source in sources:
+        try:
+            results.update(dependencies(source))
+        except (OSError, SyntaxError, ValueError, ImportError) as error:
+            print(f"py_find_dependencies: {source}: {error}", file=sys.stderr)
+            status = 1
+    if args.paths and results:
+        width = max(len(name) for name, _ in results)
+        for name, path in sorted(results):
+            print(f"{name:<{width}}  {path}")
+    else:
+        for name in sorted({name for name, _ in results}):
+            print(name)
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

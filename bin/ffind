@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# ffind - find files under the current directory by path or name.
+#
+#   ffind src/graph.py                # exact path
+#   ffind graph.py                    # exact filename
+#   ffind graph                       # graph.* before partial matches
+#   git_modified | ffind
+
+source "$(dirname "${BASH_SOURCE[0]}")/ez"
+
+function find_exact()
+{
+    local _search="$1"
+    [[ -e "$_search" || -L "$_search" ]] || return 1
+    printf '%s\n' "$_search"
+}
+
+function find_names()
+{
+    local _pattern="$1"
+    find . -type d \( -name .git -o -name __pycache__ \) -prune -o \
+        -type f -name "$_pattern" -print | grep .
+}
+
+function find_exact_filename()
+{
+    find_names "$1"
+}
+
+function find_without_extension()
+{
+    find_names "$1.*"
+}
+
+function find_partial_filename()
+{
+    find_names "*$1*"
+}
+
+function ffind_one()
+{
+    local _search="$1"
+    [[ -n "$_search" ]] || return 1
+    find_exact "$_search" && return 0
+
+    # Escape find's wildcard characters so the search stays literal.
+    _search=$(printf '%s' "$_search" | sed 's/[][?*\\]/\\&/g')
+    find_exact_filename "$_search" && return 0
+    find_without_extension "$_search" && return 0
+    find_partial_filename "$_search"
+}
+
+ez ffind_one "$@"
